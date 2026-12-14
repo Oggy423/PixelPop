@@ -10,7 +10,7 @@ PixelPop is an open-source, dark-purple, Delta-inspired game library for Android
 - Recognizes common Nintendo game-file extensions for library organization.
 - Android APK, Windows MSI, Linux DEB/RPM, and iOS Simulator app build workflows.
 
-**This is a frontend/library prototype, not yet a functioning emulator.** Importing a file adds it to the library; game execution, save states, controller mapping, and emulator cores are not implemented yet. Imported game metadata is saved locally on each platform. The prototype stores file references and does not copy or redistribute game files. The app does not include console firmware, BIOS files, keys, or games.
+**This is a frontend/library prototype, not yet a functioning emulator.** Importing a file adds it to the library; game execution, save states, controller mapping, and emulator cores are not implemented yet. Imported game metadata is saved locally on each platform. The prototype stores file references and does not copy or redistribute game files. The app does not bundle or redistribute console firmware, BIOS files, keys, or games.
 
 ## Build locally
 

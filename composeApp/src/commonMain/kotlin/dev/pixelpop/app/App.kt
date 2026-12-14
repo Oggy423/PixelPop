@@ -33,7 +33,7 @@ fun App() {
     var page by remember { mutableStateOf("Library") }
     var query by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("Your collection starts here.") }
-    var selected by remember { mutableStateOf<Game?>(null) }
+    var selected by remember { mutableStateOf<StoredGame?>(null) }
 
     MaterialTheme(colorScheme = darkColorScheme(primary = Purple, background = Ink, surface = Panel, onBackground = White, onSurface = White)) {
         Surface(Modifier.fillMaxSize(), color = Ink) {

@@ -9,7 +9,18 @@ plugins {
 
 kotlin {
     androidTarget()
+
     jvm("desktop")
+
+    iosArm64()
+    iosSimulatorArm64()
+
+    targets.withType<org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget>().configureEach {
+        binaries.framework {
+            baseName = "ComposeApp"
+            isStatic = true
+        }
+    }
 
     sourceSets {
         commonMain.dependencies {
@@ -44,9 +55,9 @@ compose.desktop {
     application {
         mainClass = "dev.pixelpop.app.MainKt"
         nativeDistributions {
-            targetFormats(TargetFormat.Msi)
+            targetFormats(TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "PixelPop"
-            packageVersion = "0.1.0"
+            packageVersion = "0.2.0"
             description = "PixelPop game library"
             vendor = "PixelPop contributors"
         }

@@ -72,8 +72,8 @@ jobs:
           path: ${{ matrix.path }}
           if-no-files-found: error
 
-  ios-framework:
-    name: iOS simulator framework
+  ios:
+    name: iOS simulator app
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -84,18 +84,30 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.14.3"
-      - name: Build iOS simulator framework
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build Kotlin iOS framework
         run: gradle :composeApp:linkDebugFrameworkIosSimulatorArm64
+      - name: Generate Xcode project
+        run: |
+          cd iosApp
+          xcodegen generate
+      - name: Build iOS simulator app
+        run: xcodebuild -project iosApp/PixelPop.xcodeproj -scheme PixelPop -sdk iphonesimulator -configuration Debug -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
+      - name: Package simulator app
+        run: |
+          cd build/ios/Build/Products/Debug-iphonesimulator
+          zip -r "$GITHUB_WORKSPACE/build/PixelPop-iOS-Simulator.zip" PixelPop.app
       - uses: actions/upload-artifact@v4
         with:
-          name: PixelPop-iOS-Simulator-Framework
-          path: composeApp/build/bin/iosSimulatorArm64/debugFramework/ComposeApp.framework
+          name: PixelPop-iOS-Simulator
+          path: build/PixelPop-iOS-Simulator.zip
           if-no-files-found: error
 
   release:
     name: Publish GitHub Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [ android, desktop, ios-framework ]
+    needs: [ android, desktop, ios ]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -108,4 +120,5 @@ jobs:
             release-files/PixelPop-Windows-MSI/*.msi
             release-files/PixelPop-Linux-DEB/*.deb
             release-files/PixelPop-Linux-RPM/*.rpm
+            release-files/PixelPop-iOS-Simulator/*.zip
           generate_release_notes: true

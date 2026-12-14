@@ -71,7 +71,8 @@ fun App() {
                             if (ext !in Formats) note = "Unsupported file extension: .$ext"
                             else if (games.any { it.location == picked.location }) note = "That game is already in your library."
                             else {
-                                games.add(Game(picked.name.substringBeforeLast('.', picked.name), picked.location, systemFor(ext)))
+                                games.add(StoredGame(picked.name.substringBeforeLast('.', picked.name), picked.location, systemFor(ext)))
+                                storage.save(encodeLibrary(games))
                                 note = "Added ${picked.name}."
                             }
                         }

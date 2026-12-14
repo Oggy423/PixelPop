@@ -96,6 +96,7 @@ jobs:
         run: xcodebuild -project iosApp/PixelPop.xcodeproj -scheme PixelPop -sdk iphonesimulator -configuration Debug -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
       - name: Package simulator app
         run: |
+          mkdir -p "$GITHUB_WORKSPACE/build"
           cd build/ios/Build/Products/Debug-iphonesimulator
           zip -r "$GITHUB_WORKSPACE/build/PixelPop-iOS-Simulator.zip" PixelPop.app
       - uses: actions/upload-artifact@v4

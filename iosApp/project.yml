@@ -1,0 +1,21 @@
+name: PixelPop
+options:
+  bundleIdPrefix: dev.pixelpop
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  PixelPop:
+    type: application
+    platform: iOS
+    sources:
+      - path: PixelPop
+    dependencies:
+      - framework: ../composeApp/build/bin/iosSimulatorArm64/debugFramework/ComposeApp.framework
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.pixelpop.app.ios
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        TARGETED_DEVICE_FAMILY: "1,2"

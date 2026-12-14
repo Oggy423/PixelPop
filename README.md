@@ -1,14 +1,16 @@
 # PixelPop
 
-PixelPop is an open-source, dark-purple game-library app for Android and Windows. The first milestone establishes the cross-platform app shell, build pipeline, and download workflow.
+PixelPop is an open-source, dark-purple, Delta-inspired game library for Android, iOS, Windows, and Linux.
 
-> **Important:** This starter does not emulate games yet and does not include games, console firmware, BIOS files, keys, or copyrighted assets. Emulator cores and legally appropriate integrations must be added separately.
+## Current prototype
 
-## Supported build targets
+- Shared Compose Multiplatform interface.
+- Game library with search and system grouping.
+- Platform file picker for Android, iOS, Windows, and Linux.
+- Recognizes common Nintendo game-file extensions for library organization.
+- Android APK, Windows MSI, Linux DEB/RPM, and iOS Simulator app build workflows.
 
-- Android: debug APK (first installable development build)
-- Windows: MSI installer
-- Source: this repository
+**This is a frontend/library prototype, not yet a functioning emulator.** Importing a file adds it to the library; game execution, save states, controller mapping, and emulator cores are not implemented yet. The current library storage is being built as local metadata only. The app does not include console firmware, BIOS files, keys, or games.
 
 ## Build locally
 
@@ -18,27 +20,32 @@ Install JDK 17 and Gradle 8.14.3.
 ```bash
 gradle :composeApp:assembleDebug
 ```
-APK: `composeApp/build/outputs/apk/debug/composeApp-debug.apk`
 
 ### Windows
 Install WiX Toolset 3, then run:
 ```powershell
 gradle :composeApp:packageMsi
 ```
-Installer: `composeApp/build/compose/binaries/main/msi/`
+
+### Linux
+Install the required packaging tools, then run:
+```bash
+gradle :composeApp:packageDeb
+# or
+gradle :composeApp:packageRpm
+```
+
+### iOS
+The Kotlin Multiplatform iOS framework and SwiftUI host live in `composeApp` and `iosApp`. The GitHub workflow builds an unsigned iOS Simulator app. A physical-device IPA/App Store release requires Apple signing certificates, provisioning profiles, and an Apple Developer account.
 
 ## GitHub downloads
 
-Push a version tag such as `v0.1.0`. GitHub Actions builds Android and Windows packages and attaches them to a GitHub Release. Builds from ordinary branch pushes are available under the repository's **Actions** tab.
+Push a version tag such as `v0.2.0`. GitHub Actions builds platform packages and attaches supported artifacts to a GitHub Release. Simulator builds are for the iOS Simulator, not direct installation on an iPhone.
 
-## Project status
+## Legal
 
-This is the initial application shell. The library currently shows an empty state. No emulator core is bundled.
-
-## Legal and safety
-
-Only use game files and system components you are legally entitled to use. PixelPop does not distribute copyrighted games, firmware, BIOS files, encryption keys, or console system software. Open-source licensing does not remove third-party copyright or trademark obligations.
+PixelPop does not distribute game ROMs, copyrighted game assets, console firmware, BIOS files, encryption keys, or system software. Only import files you are legally entitled to use. Open-source licensing does not remove third-party copyright, trademark, or emulator-core license obligations.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Third-party dependencies retain their own licenses.
+MIT. Third-party components retain their own licenses.

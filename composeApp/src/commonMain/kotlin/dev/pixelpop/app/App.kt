@@ -25,11 +25,11 @@ private val Lilac = Color(0xFFD9C4FF)
 private val White = Color(0xFFF7F2FF)
 private val Muted = Color(0xFFA99DB8)
 private val Formats = setOf("gb","gbc","gba","nes","fds","sfc","smc","n64","z64","v64","nds","3ds","cia","gcm","iso")
-private data class Game(val name: String, val location: String, val system: String)
 
 @Composable
 fun App() {
-    val games = remember { mutableStateListOf<Game>() }
+    val storage = rememberLibraryStorage()
+    val games = remember(storage) { mutableStateListOf<StoredGame>().apply { addAll(decodeLibrary(storage.load())) } }
     var page by remember { mutableStateOf("Library") }
     var query by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("Your collection starts here.") }

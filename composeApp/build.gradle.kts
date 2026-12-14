@@ -2,14 +2,13 @@ import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidLibrary)
+    alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
 }
 
 kotlin {
     androidTarget()
-
     jvm("desktop")
 
     sourceSets {
@@ -35,7 +34,9 @@ android {
     compileSdk = 36
 
     defaultConfig {
+        applicationId = "dev.pixelpop.app"
         minSdk = 24
+        targetSdk = 36
     }
 }
 

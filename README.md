@@ -12,6 +12,16 @@ PixelPop is an open-source, dark-purple, Delta-inspired game library for Android
 
 **This is a frontend/library prototype, not yet a functioning emulator.** Importing a file adds it to the library; game execution, save states, controller mapping, and emulator cores are not implemented yet. Imported game metadata is saved locally on each platform. The prototype stores file references and does not copy or redistribute game files. The app does not bundle or redistribute console firmware, BIOS files, keys, or games.
 
+## Emulator core (in progress)
+
+The platform-independent emulation core lives in [`core/`](core/README.md). It is C++17 built with CMake, with no dependencies. The MOS 6502 CPU is done and passes Klaus Dormann's functional test. Next are the NES, then the other Nintendo systems up to the 3DS. See [`docs/ROADMAP.md`](docs/ROADMAP.md) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+```bash
+cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
+cmake --build core/build --parallel
+ctest --test-dir core/build --output-on-failure
+```
+
 ## Build locally
 
 Install JDK 17 and Gradle 8.14.3.

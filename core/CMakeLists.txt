@@ -15,6 +15,13 @@ option(PIXELPOP_BUILD_TOOLS "Build developer tools (CPU conformance runner)" ${P
 # Platform-independent core: no dependencies, no I/O. Frontends link this.
 add_library(pixelpop_core STATIC
     src/cpu/mos6502.cpp
+    src/nes/apu.cpp
+    src/nes/cartridge.cpp
+    src/nes/console.cpp
+    src/nes/mapper.cpp
+    src/nes/palette.cpp
+    src/nes/ppu.cpp
+    src/save/save_limits.cpp
 )
 add_library(pixelpop::core ALIAS pixelpop_core)
 # Installed name matches the alias: pixelpop::core.
@@ -63,6 +70,9 @@ if(PIXELPOP_BUILD_TESTS)
     add_executable(pixelpop_core_tests
         tests/main.cpp
         tests/mos6502_tests.cpp
+        tests/nes_apu_tests.cpp
+        tests/nes_mapper_tests.cpp
+        tests/save_limits_tests.cpp
     )
     target_link_libraries(pixelpop_core_tests PRIVATE pixelpop::core)
     add_test(NAME core_unit_tests COMMAND pixelpop_core_tests)
@@ -71,4 +81,19 @@ endif()
 if(PIXELPOP_BUILD_TOOLS)
     add_executable(pixelpop-klaus6502 tools/klaus6502_runner.cpp)
     target_link_libraries(pixelpop-klaus6502 PRIVATE pixelpop::core)
+
+    add_executable(pixelpop-nes-runner tools/nes_runner.cpp)
+    target_link_libraries(pixelpop-nes-runner PRIVATE pixelpop::core)
+endif()
+
+# Optional SDL2 frontend. The core itself has no dependencies; this target is
+# only built when SDL2 is installed.
+if(PIXELPOP_BUILD_TOOLS)
+    find_package(SDL2 QUIET)
+    if(SDL2_FOUND)
+        add_executable(pixelpop-nes-sdl tools/nes_sdl.cpp)
+        target_link_libraries(pixelpop-nes-sdl PRIVATE pixelpop::core SDL2::SDL2)
+    else()
+        message(STATUS "SDL2 not found: pixelpop-nes-sdl is not built")
+    endif()
 endif()

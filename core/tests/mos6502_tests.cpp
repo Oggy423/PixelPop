@@ -39,6 +39,7 @@ struct Machine {
 
     explicit Machine(Mos6502Variant variant = Mos6502Variant::Ricoh2A03) : cpu(bus, variant) {
         cpu.registers().pc = 0x0600;
+        cpu.registers().sp = 0xFD;  // A running machine, not the power-on value.
     }
 };
 
@@ -47,11 +48,12 @@ struct Machine {
 PP_TEST(reset_loads_vector_masks_interrupts_and_takes_seven_cycles) {
     Machine m;
     m.bus.poke(Mos6502::ResetVector, {0x00, 0x80});
+    m.cpu.registers().sp = 0x00;  // Power-on value: reset subtracts 3.
     m.cpu.reset();
     auto& r = m.cpu.registers();
     PP_CHECK_EQ(r.pc, 0x8000);
     PP_CHECK(r.p & status::Interrupt);
-    PP_CHECK_EQ(r.sp, 0xFA);  // 0xFD - 3
+    PP_CHECK_EQ(r.sp, 0xFD);  // 0x00 - 3, as nestest expects after reset
     PP_CHECK_EQ(m.cpu.cycles(), 7u);
 }
 
@@ -329,9 +331,9 @@ PP_TEST(unofficial_slo_shifts_memory_then_ors_into_a) {
 }
 
 PP_TEST(only_the_unstable_opcodes_are_unsupported) {
-    // Not emulated on purpose: XAA, LXA, AHX (x2), SHX, SHY and TAS.
-    // Every other opcode, official or unofficial, must run.
-    const std::array<std::uint8_t, 7> unstable = {0x8B, 0xAB, 0x93, 0x9F, 0x9E, 0x9C, 0x9B};
+    // Not emulated on purpose: XAA and LXA, which depend on a chip-specific
+    // constant. Every other opcode, official or unofficial, must run.
+    const std::array<std::uint8_t, 2> unstable = {0x8B, 0xAB};
     int mismatches = 0;
     for (unsigned op = 0; op < 256; ++op) {
         Machine m;
@@ -349,4 +351,25 @@ PP_TEST(only_the_unstable_opcodes_are_unsupported) {
         }
     }
     PP_CHECK_EQ(mismatches, 0);
+}
+
+PP_TEST(shy_without_page_cross_stores_y_masked_by_high_byte_plus_one) {
+    Machine m;
+    m.bus.poke(0x0600, {0x9C, 0x00, 0x02});  // SHY $0200,X
+    m.cpu.registers().x = 0x01;
+    m.cpu.registers().y = 0x3F;
+    PP_CHECK_EQ(m.cpu.step(), 5);
+    PP_CHECK_EQ(m.bus.peek(0x0201), 0x03);  // 0x3F & (0x02 + 1)
+}
+
+PP_TEST(shy_on_page_cross_moves_the_store_to_the_masked_high_byte) {
+    Machine m;
+    m.bus.poke(0x0600, {0x9C, 0xF0, 0x05});  // SHY $05F0,X, crossing into page $06
+    m.bus.poke(0x0010, {0xAB});
+    m.bus.poke(0x0610, {0xCD});
+    m.cpu.registers().x = 0x20;
+    m.cpu.registers().y = 0x00;
+    PP_CHECK_EQ(m.cpu.step(), 5);
+    PP_CHECK_EQ(m.bus.peek(0x0010), 0x00);  // Value 0 is written to the zero page.
+    PP_CHECK_EQ(m.bus.peek(0x0610), 0xCD);  // The intended target is left alone.
 }

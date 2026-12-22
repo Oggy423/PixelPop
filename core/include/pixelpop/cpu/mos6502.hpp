@@ -40,7 +40,9 @@ struct Registers {
     std::uint8_t a = 0;
     std::uint8_t x = 0;
     std::uint8_t y = 0;
-    std::uint8_t sp = 0xFD;
+    // Power-on S is undefined on the chip. Reset subtracts 3, so starting from
+    // 0 gives the 0xFD that nestest and most NES software expect after reset.
+    std::uint8_t sp = 0x00;
     std::uint8_t p = status::Interrupt | status::Unused;
 };
 
@@ -139,6 +141,7 @@ private:
 
     void load(std::uint8_t& reg, AddressMode mode);
     void store(std::uint8_t value, AddressMode mode);
+    void store_high_masked(std::uint16_t base, std::uint8_t index, std::uint8_t source);
     void transfer(std::uint8_t& destination, std::uint8_t source);
     void adjust(std::uint8_t& reg, int delta);
     void alu(Alu op, AddressMode mode);

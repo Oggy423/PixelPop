@@ -8,8 +8,8 @@ Phases are ordered by difficulty. Earlier phases give working games sooner and t
 | # | Phase | Hardware | Status |
 |---|---|---|---|
 | 0 | Repo scaffold, CMake build, CI | — | Done |
-| 1 | 6502 CPU | MOS 6502 / Ricoh 2A03 | Core done. Klaus functional test passes. Unstable opcodes pending. |
-| 2 | NES / Famicom | 2A03 + PPU + APU + mappers | Not started |
+| 1 | 6502 CPU | MOS 6502 / Ricoh 2A03 | Done for NES. Klaus and nestest pass. XAA and LXA not emulated. |
+| 2 | NES / Famicom | 2A03 + PPU + APU + mappers | In progress. Most test ROMs pass; interrupt timing open. No commercial game run yet. |
 | 3 | Game Boy and Game Boy Color | Sharp LR35902 | Not started |
 | 4 | Super Nintendo | 65C816 + PPU + SPC700/DSP | Not started |
 | 5 | Game Boy Advance | ARM7TDMI + PPU + DMA | Not started |
@@ -26,6 +26,14 @@ Phases are ordered by difficulty. Earlier phases give working games sooner and t
 - Mappers: NROM (0), MMC1 (1), UxROM (2), CNROM (3), MMC3 (4). Together these cover most licensed games.
 - iNES and NES 2.0 ROM headers, battery saves, controllers.
 - Tests: Blargg's CPU, PPU and APU test ROMs, then real games.
+
+Status, 2026-12-22 (branch `emulator-core-6502`):
+
+- Done: CPU (nestest trace matches all 8,991 lines; Klaus test passes), iNES parser, the five mappers, PPU with the dot-level pipeline, APU, console with OAM and DMC DMA, save-size limit (`core/src/save`), headless runner and an optional SDL2 frontend.
+- Blargg ROMs: 29 pass and 20 fail. Passing: `instr_test-v5` official-only and 15 of 16 single groups (the other fails on LXA), `ppu_vbl_nmi` 01, 03, 04, 07, 09, MMC3 1, 2 and 5, APU 1, 2, 3, 7 and 8.
+- Open: interrupt polling timing (`cpu_interrupts_v2` and `ppu_vbl_nmi` 02, 05, 06, 08, 10). APU frame-counter alignment (`apu_test` 4, 5, 6). MMC3 A12 corner cases (`mmc3_test_2` 3, 4, 6). `instr_test-v5/all_instrs` stops with a KIL jam at frame 336, cause not found.
+- Not verified: sprite-0 hit (`sprite_hit_tests_2005`, which reports on screen), real games, and the NTSC palette values.
+- Sources are in [`docs/REFERENCES.md`](REFERENCES.md).
 
 ### 3. Game Boy and Game Boy Color
 - LR35902 CPU, LCD, timers, APU.

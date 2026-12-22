@@ -14,7 +14,7 @@ PixelPop is an open-source, dark-purple, Delta-inspired game library for Android
 
 ## Emulator core (in progress)
 
-The platform-independent emulation core lives in [`core/`](core/README.md). It is C++17 built with CMake, with no dependencies. The MOS 6502 CPU is done and passes Klaus Dormann's functional test. Next are the NES, then the other Nintendo systems up to the 3DS. See [`docs/ROADMAP.md`](docs/ROADMAP.md) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+The platform-independent emulation core lives in [`core/`](core/README.md). It is C++17 built with CMake, with no dependencies. The MOS 6502 CPU passes Klaus Dormann's functional test and nestest. The NES core runs most of Blargg's test ROMs, but interrupt timing is still open and no commercial game has been run yet. There is a headless runner and an optional SDL2 frontend. Next are the rest of the NES timing fixes, then the other Nintendo systems up to the 3DS. See [`docs/ROADMAP.md`](docs/ROADMAP.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/REFERENCES.md`](docs/REFERENCES.md).
 
 ```bash
 cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release

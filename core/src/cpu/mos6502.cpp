@@ -192,6 +192,19 @@ void Mos6502::store(std::uint8_t value, AddressMode mode) {
     write(effective_address(mode, Access::Write), value);
 }
 
+void Mos6502::store_high_masked(std::uint16_t base, std::uint8_t index, std::uint8_t source) {
+    const auto high = static_cast<std::uint8_t>(base >> 8);
+    const auto value = static_cast<std::uint8_t>(source & static_cast<std::uint8_t>(high + 1));
+    const auto target = static_cast<std::uint16_t>(base + index);
+    const bool crossed = (target & 0xFF00) != (base & 0xFF00);
+    // Like other indexed writes, the chip first reads from the address before
+    // the carry is applied.
+    read(static_cast<std::uint16_t>((base & 0xFF00) | (target & 0x00FF)));
+    const std::uint16_t address =
+        crossed ? static_cast<std::uint16_t>((value << 8) | (target & 0x00FF)) : target;
+    write(address, value);
+}
+
 void Mos6502::transfer(std::uint8_t& destination, std::uint8_t source) {
     idle_cycle();
     destination = source;
@@ -820,6 +833,26 @@ void Mos6502::execute() {
             break;
         }
 
+        // Unstable stores. SHY, SHX, AHX and TAS write (source & (high byte + 1)),
+        // and on a page cross the target's high byte becomes that value.
+        case 0x9C: store_high_masked(fetch_word(), regs_.x, regs_.y); break;  // SHY abs,X
+        case 0x9E: store_high_masked(fetch_word(), regs_.y, regs_.x); break;  // SHX abs,Y
+        case 0x9F:
+            store_high_masked(fetch_word(), regs_.y, static_cast<std::uint8_t>(regs_.a & regs_.x));
+            break;  // AHX abs,Y
+        case 0x93: {  // AHX (zp),Y
+            const std::uint8_t zp = fetch();
+            const std::uint8_t lo = read(static_cast<std::uint16_t>(zp));
+            const std::uint8_t hi = read(static_cast<std::uint16_t>(static_cast<std::uint8_t>(zp + 1)));
+            store_high_masked(static_cast<std::uint16_t>(hi << 8 | lo), regs_.y,
+                              static_cast<std::uint8_t>(regs_.a & regs_.x));
+            break;
+        }
+        case 0x9B:  // TAS abs,Y: S = A & X, then stores S & (high byte + 1).
+            regs_.sp = static_cast<std::uint8_t>(regs_.a & regs_.x);
+            store_high_masked(fetch_word(), regs_.y, regs_.sp);
+            break;
+
         // KIL: the CPU locks up until reset.
         case 0x02: case 0x12: case 0x22: case 0x32: case 0x42: case 0x52:
         case 0x62: case 0x72: case 0x92: case 0xB2: case 0xD2: case 0xF2:
@@ -827,8 +860,8 @@ void Mos6502::execute() {
             break;
 
         default:
-            // Still unemulated: XAA ($8B), LXA ($AB), AHX ($93, $9F), SHX ($9E),
-            // SHY ($9C) and TAS ($9B). Their results depend on analogue effects.
+            // Still unemulated: XAA ($8B) and LXA ($AB). Their results depend on a
+            // chip-specific constant that differs between revisions.
             unsupported_hit_ = true;
             last_unsupported_ = opcode;
             idle_cycle();
